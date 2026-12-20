@@ -9,15 +9,15 @@
  * ============================================================
  */
 
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <string>
-#include <iomanip>
-#include <ctime>
-#include <cstdlib>
-#include <cstdio>
-#include <exception>
+#include <iostream>  //cout, cin, endl
+#include <fstream>   //   Reading and writing CSV files
+#include <sstream>   //  Converting strings into numbers
+#include <string>    //  C++ string
+#include <iomanip>    // Formatting output using setw(), left, right
+#include <ctime>     //  Getting current date and time
+#include <cstdlib>   //  system() and exit()
+#include <cstdio>    //  remove() and rename() for file operations
+#include <exception>  // Standard exception class and what() function
 
 using namespace std;
 
@@ -29,20 +29,20 @@ const char* TEMP_FILE     = "atm_data.tmp";
 const char* LEDGER_FILE   = "atm_transactions.csv";
 
 const int  MAX_CUSTOMERS = 100;         // capacity of the customer array
-const long MAX_AMOUNT    = 1000000L;    // limit for one transaction
+const long MAX_AMOUNT    = 1000000L;    // limit for one transaction     //L suffix tells the compiler that this integer literal is of type long.
 const long MAX_BALANCE   = 1000000000L; // upper limit for a balance
 
 // ------------------------------------------------------------
 //  EXCEPTION CLASSES  (Exception Handling)
 // ------------------------------------------------------------
-class ATMException : public exception
+class ATMException : public exception    //Inherits from the standard exception class
 {
 protected:
-    string message;
+    string message;                      //Stores the error message
 public:
-    ATMException(const string& msg) : message(msg) {}
-    virtual ~ATMException() throw() {}
-    virtual const char* what() const throw() { return message.c_str(); }
+    ATMException(const string& msg) : message(msg) {}     //Constructor
+    virtual ~ATMException() throw() {}                    //Virtual destructor
+    virtual const char* what() const throw() { return message.c_str(); }   //Returns the error message
 };
 
 // Thrown for invalid amounts / insufficient balance
@@ -64,10 +64,10 @@ public:
 // ------------------------------------------------------------
 
 // Remove spaces, tabs, \r and \n from both ends of a string
-string trim(const string& s)
+string trim(const string& s)                                       //Removing unnecessary spaces
 {
     const string whitespace = " \t\r\n";
-    size_t start = s.find_first_not_of(whitespace);
+    size_t start = s.find_first_not_of(whitespace);    //first character that is NOT whitespace.
     if (start == string::npos)
         return "";
     size_t end = s.find_last_not_of(whitespace);
@@ -76,7 +76,7 @@ string trim(const string& s)
 
 // Split one CSV line at commas. Returns the TOTAL number of fields
 // found; only the first maxFields are stored in fields[].
-int splitCSV(const string& line, string fields[], int maxFields)
+int splitCSV(const string& line, string fields[], int maxFields)      //Separating CSV data because C++ reads the line as one string.
 {
     int count = 0;
     string current = "";
@@ -97,7 +97,7 @@ int splitCSV(const string& line, string fields[], int maxFields)
 
 // Convert text to a whole number. Returns false if the text is not
 // a complete valid number (e.g. "abc", "12.5", "").
-bool parseLong(const string& text, long& value)
+bool parseLong(const string& text, long& value)                      //Converting string into a number  "5000"
 {
     if (text.empty())
         return false;
@@ -113,46 +113,46 @@ bool parseLong(const string& text, long& value)
 
 // Read a full line from the keyboard. Using getline() means bad input
 // can never leave cin in a failed state (no infinite loops).
-string readLine(const string& prompt)
+string readLine(const string& prompt)                               //Taking user input
 {
     cout << prompt;
     string s;
-    if (!getline(cin, s))
+    if (!getline(cin, s))                                  ///Instead of writing getline() repeatedly throughout the ATM program
     {
         cout << "\nInput closed. Exiting ATM." << endl;
         exit(0);               // all transactions are already saved
     }
-    return trim(s);
+    return trim(s);                                         /// to use it like readLine("Enter Customer ID: ");
 }
 
-void clearScreen()
+void clearScreen()                                  ///Clearing the console
 {
-#ifdef _WIN32
+#ifdef _WIN32                         //Checks whether a macro is defined by Windows compilers
     system("cls");
 #else
     system("clear");
 #endif
 }
 
-void printSeparator(char ch)
+void printSeparator(char ch)                // Displaying a separator  prints a line containing 54 repetitions of a character.
 {
     cout << string(54, ch) << endl;
 }
 
-// ------------------------------------------------------------
-//  CLASS: Person   (base class - Inheritance, Encapsulation)
+// ------------------------------------------------------------begin the actual OOPM implementation: classes, objects, encapsulation, 
+//  CLASS: Person   (base class - Inheritance, Encapsulation)  inheritance, constructors, destructors and friend functions.
 // ------------------------------------------------------------
 class Person
 {
-private:
-    string name;
+private:                                                      //access specifiers
+    string name;   //we don't want other parts of the program changing the name directly. This is encapsulation.                          **
 public:
-    Person() : name("") {}
-    Person(const string& n) : name(n) {}
-    virtual ~Person() {}
+    Person() : name("") {}                                    //  default constructor.
+    Person(const string& n) : name(n) {}                      //  parameterized constructor.
+    virtual ~Person() {}                                      //  Destructor  virtual Because Customer inherits from Person
 
     string getName() const { return name; }
-    void setName(const string& n) { name = n; }
+    void setName(const string& n) { name = n; }                //Getter and setter
 };
 
 // ------------------------------------------------------------
@@ -160,17 +160,17 @@ public:
 //  ID, PIN and balance are PRIVATE. Access is through getters /
 //  setters, a friend class (ATM) and a friend function.
 // ------------------------------------------------------------
-class Customer : public Person
+class Customer : public Person                             // Customer class — Derived class                    inheritance.             **
 {
 private:
     int    id;
-    string pin;        // never displayed anywhere
-    long   balance;
+    string pin;        // never displayed anywhere            Private data members
+    long   balance;    // name is not declared again. It is inherited from Person.
 
 public:
-    Customer() : Person(""), id(0), pin(""), balance(0) {}
-    Customer(int custId, const string& custPin, const string& custName, long bal)
-        : Person(custName), id(custId), pin(custPin), balance(bal) {}
+    Customer() : Person(""), id(0), pin(""), balance(0) {}                   // Default constructor:                                      *
+    Customer(int custId, const string& custPin, const string& custName, long bal)           //Parameterized constructor:
+        : Person(custName), id(custId), pin(custPin), balance(bal) {}                      //Destructor
     ~Customer() {}
 
     int  getId() const { return id; }
@@ -179,14 +179,14 @@ public:
 
     // Friend class: ATM may read the private PIN to authenticate and
     // to write the full customer record back to the CSV file.
-    friend class ATM;
+    friend class ATM;                                                              //                          friend class ATM;         **
 
     // Friend function: prints a customer card using private data,
     // but deliberately never prints the PIN.
-    friend void printCustomerCard(const Customer& c);
+    friend void printCustomerCard(const Customer& c);                             // Friend function     defination
 };
 
-void printCustomerCard(const Customer& c)
+void printCustomerCard(const Customer& c)                                          //Friend function     declaration
 {
     cout << left << setw(18) << "Customer Name"   << ": " << c.getName() << endl;
     cout << left << setw(18) << "Customer ID"     << ": " << c.id << endl;
@@ -198,7 +198,7 @@ void printCustomerCard(const Customer& c)
 //  Has pure virtual functions, so objects cannot be created
 //  directly; only Deposit and Withdrawal can be created.
 // ------------------------------------------------------------
-class Transaction
+class Transaction                                                                  //      Abstract class                                 **
 {
 private:
     static int sessionCount;     // Static data member
