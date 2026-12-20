@@ -201,8 +201,8 @@ void printCustomerCard(const Customer& c)                                       
 class Transaction                                                                  //      Abstract class                                 **
 {
 private:
-    static int sessionCount;     // Static data member
-
+    static int sessionCount;                                                       // Static data member
+                    //         static means this variable belongs to the class, not separately to every object.
 protected:
     int    customerId;
     string customerName;
@@ -212,7 +212,7 @@ protected:
     long   balanceAfter;
 
     // Fills in customer details, balance and the current date/time
-    void stamp(const Customer& c)
+    void stamp(const Customer& c)                                                     //copies customer details into the transaction record.
     {
         customerId   = c.getId();
         customerName = c.getName();
@@ -221,29 +221,29 @@ protected:
         time_t now = ::time(0);
         struct tm* t = localtime(&now);
         char buf[32];
-        strftime(buf, sizeof(buf), "%d-%m-%Y", t);
+        strftime(buf, sizeof(buf), "%d-%m-%Y", t);                                //strftime()   formats the date.
         dateStr = buf;
         strftime(buf, sizeof(buf), "%H:%M:%S", t);
         timeStr = buf;
     }
 
 public:
-    Transaction(long amt)
+    Transaction(long amt)                                                                //Constructor and destructor
         : customerId(0), customerName(""), amount(amt), dateStr(""),
           timeStr(""), balanceAfter(0) {}
-    virtual ~Transaction() {}
+    virtual ~Transaction() {}                                                      //Virtual destructor: important because this is a base class and derived objects may be handled through base-class pointers or references.
 
-    // Pure virtual functions (Abstraction)
+    // Pure virtual functions (Abstraction)                                                                               Abstraction     ** 
     virtual void   apply(Customer& c) = 0;
     virtual string getType() const = 0;
 
     // Virtual function, overridden in the derived classes
     virtual string getSuccessMessage() const = 0;
 
-    long getAmount() const { return amount; }
+    long getAmount() const { return amount; }                        //Returns the transaction amount without modifying it.
 
     // One CSV ledger line. getType() is resolved at run time.
-    string toCSV() const
+    string toCSV() const                                             //converting transaction data into a CSV row
     {
         ostringstream oss;
         oss << customerId << "," << customerName << "," << getType() << ","
@@ -254,13 +254,13 @@ public:
 
     // Static member functions
     static void markSuccessful() { sessionCount++; }
-    static int  getSessionCount() { return sessionCount; }
+    static int  getSessionCount() { return sessionCount; }                   //returns the count.
 };
 
 int Transaction::sessionCount = 0;
 
 // ------------------------------------------------------------
-//  CLASS: Deposit   (derived from Transaction)
+//  CLASS: Deposit   (derived from Transaction)                                                               //Inheritance and overriding   **
 // ------------------------------------------------------------
 class Deposit : public Transaction
 {
